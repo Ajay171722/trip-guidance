@@ -701,8 +701,18 @@
   transition: background-color 0.3s;
 }
 
-.book-button:hover {
+.book-button:hover:not(:disabled) {
   background-color: #0056b3;
+}
+
+.book-button:disabled,
+.trip-nav-bookings:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.trip-nav-bookings:disabled:hover {
+  color: #53656c;
 }
 
 @media (max-width: 768px) {

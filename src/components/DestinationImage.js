@@ -110,6 +110,7 @@ const DestinationImage = ({
   category,
   imageMetadata,
   imageGallery = EMPTY_GALLERY,
+  demoMode = false,
   ...imageProps
 }) => {
   const imageRef = useRef(null);
@@ -125,7 +126,9 @@ const DestinationImage = ({
       && image.url !== databaseImage
       && isAllowedImageUrl(image.url)
   )), [databaseImage, galleryItems]);
-  const fallbackSrc = isDatabaseImageVerified ? databaseImage : placeholder;
+  const fallbackSrc = demoMode
+    ? (src || placeholder)
+    : isDatabaseImageVerified ? databaseImage : placeholder;
   const [displayedSrc, setDisplayedSrc] = useState(query ? fallbackSrc : (src || placeholder));
 
   useEffect(() => {
@@ -149,10 +152,10 @@ const DestinationImage = ({
 
     let active = true;
     const key = storageKey(searchQuery);
-    const cached = readCachedImage(key);
+    const cached = demoMode ? '' : readCachedImage(key);
     setFallbackCandidates(verifiedGallery.map((image) => image.url));
-    setDisplayedSrc(isDatabaseImageVerified ? databaseImage : (cached || fallbackSrc));
-    if (isDatabaseImageVerified) {
+    setDisplayedSrc(demoMode ? (src || placeholder) : (isDatabaseImageVerified ? databaseImage : (cached || fallbackSrc)));
+    if (demoMode || isDatabaseImageVerified) {
       return () => { active = false; };
     }
     if (!isVisible || cached) return () => { active = false; };
@@ -171,7 +174,7 @@ const DestinationImage = ({
       });
 
     return () => { active = false; };
-  }, [databaseImage, fallbackSrc, imageGallery, imageMetadata?.verificationStatus, isDatabaseImageVerified, isVisible, placeholder, query, searchQuery, src, verifiedGallery]);
+  }, [databaseImage, demoMode, fallbackSrc, imageGallery, imageMetadata?.verificationStatus, isDatabaseImageVerified, isVisible, placeholder, query, searchQuery, src, verifiedGallery]);
 
   const handleImageError = () => {
     if (fallbackCandidates.length) {

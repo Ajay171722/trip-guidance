@@ -2014,3 +2014,21 @@ export const destinations = {
     }
   }
 };
+
+const destinationSlug = (name) => String(name)
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLocaleLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+
+export const localDestinationCatalog = Object.entries(destinations).map(([name, data]) => ({
+  ...data,
+  slug: destinationSlug(name),
+  name,
+  city: name,
+  country: 'India'
+}));
+
+export const getLocalDestinationBySlug = (slug) => localDestinationCatalog
+  .find((destination) => destination.slug === String(slug || '').toLocaleLowerCase());

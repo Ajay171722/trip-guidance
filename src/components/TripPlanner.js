@@ -12,7 +12,7 @@ import {
   FaUserCircle
 } from 'react-icons/fa';
 import './TripPlanner.css';
-import { destinations } from '../data/destinations';
+import { destinations, localDestinationCatalog } from '../data/destinations';
 import CitySlideshow from './CitySlideshow';
 import GoogleCityExplorer from './GoogleCityExplorer';
 import { createTrip, getDestination, getDestinations, searchDestinations } from '../api';
@@ -53,7 +53,7 @@ const featuredExperiences = Object.entries(destinations)
   .flatMap(([city, cityData]) => (cityData.adventures || []).slice(0, 1).map((activity) => ({ city, activity })))
   .slice(0, 3);
 
-const TripPlanner = ({ username, onLogout }) => {
+const TripPlanner = ({ username, onLogout, demoMode = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [days, setDays] = useState('');
@@ -65,7 +65,10 @@ const TripPlanner = ({ username, onLogout }) => {
   const [savingTrip, setSavingTrip] = useState(false);
   const [searchingCity, setSearchingCity] = useState(false);
   const [currentTrip, setCurrentTrip] = useState(null);
-  const [apiDestinations, setApiDestinations] = useState([]);
+  const [apiDestinations, setApiDestinations] = useState(() => (
+    demoMode ? localDestinationCatalog : []
+  ));
+  const [destinationCatalogError, setDestinationCatalogError] = useState('');
   const [databaseCityData, setDatabaseCityData] = useState(null);
   const [isLiveCity, setIsLiveCity] = useState(false);
   const [tripSaveError, setTripSaveError] = useState('');
@@ -82,14 +85,32 @@ const TripPlanner = ({ username, onLogout }) => {
 
   useEffect(() => {
     let active = true;
+    if (demoMode) {
+      setApiDestinations(localDestinationCatalog);
+      setDestinationCatalogError('');
+      return () => { active = false; };
+    }
+
     getDestinations()
-      .then(({ destinations: catalog }) => {
-        if (active) setApiDestinations(catalog);
+      .then((response) => {
+        if (!active) return;
+        if (!Array.isArray(response?.destinations)) {
+          setApiDestinations(localDestinationCatalog);
+          setDestinationCatalogError('The saved destination list is unavailable. Showing the built-in guide.');
+          return;
+        }
+        setApiDestinations(response.destinations.filter((item) => (
+          item && typeof item.name === 'string' && item.name.trim()
+        )));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!active) return;
+        setApiDestinations(localDestinationCatalog);
+        setDestinationCatalogError('Saved destinations are unavailable. Showing the built-in guide.');
+      });
 
     return () => { active = false; };
-  }, []);
+  }, [demoMode]);
 
   useEffect(() => {
     if (!googleMapsKeyAvailable) return undefined;
@@ -152,18 +173,28 @@ const TripPlanner = ({ username, onLogout }) => {
 
     const matchingStaticName = Object.keys(destinations)
       .find((name) => normalizeCityName(name) === normalizeCityName(requestedCity));
-    let savedCity = null;
+    if (demoMode && !matchingStaticName) {
+      setSearchingCity(false);
+      setFormError('Demo Mode includes sample itineraries for destinations in the local guide. Choose one from the list.');
+      return;
+    }
 
-    try {
-      const { destinations: matchingCities } = await searchDestinations(requestedCity);
-      const exactMatch = matchingCities?.find((city) => normalizeCityName(city.name) === normalizeCityName(requestedCity));
-      if (exactMatch) {
-        const { destination: completeCity } = await getDestination(exactMatch.slug || exactMatch._id);
-        if (hasSavedRecommendations(completeCity)) savedCity = toPlannerCityData(completeCity);
-      }
-    } catch (lookupError) {
-      if (lookupError.status !== 404) {
-        setDatabaseLookupNotice('Saved city data could not be checked. Showing live Google Maps results when available.');
+    let savedCity = demoMode && matchingStaticName ? destinations[matchingStaticName] : null;
+    if (!demoMode) {
+      try {
+        const { destinations: matchingCities } = await searchDestinations(requestedCity);
+        const exactMatch = (Array.isArray(matchingCities) ? matchingCities : []).find((city) => (
+          city && typeof city.name === 'string'
+            && normalizeCityName(city.name) === normalizeCityName(requestedCity)
+        ));
+        if (exactMatch) {
+          const { destination: completeCity } = await getDestination(exactMatch.slug || exactMatch._id);
+          if (hasSavedRecommendations(completeCity)) savedCity = toPlannerCityData(completeCity);
+        }
+      } catch (lookupError) {
+        if (lookupError.status !== 404) {
+          setDatabaseLookupNotice('Saved city data could not be checked. Showing live Google Maps results when available.');
+        }
       }
     }
 
@@ -176,24 +207,29 @@ const TripPlanner = ({ username, onLogout }) => {
     setDatabaseCityData(savedCity);
     setIsLiveCity(liveFallback);
     setSearchingCity(false);
-    setSavingTrip(true);
-    try {
-      const { trip } = await createTrip({
-        tripName: `${resolvedCity} trip`,
-        destination: resolvedCity,
-        country,
-        duration: numberOfDays,
-        travelers: 1,
-        currency: 'INR',
-        selectedAttractions: [],
-        itinerary: generateItinerary(numberOfDays, savedCity)
-      });
-      setCurrentTrip(trip);
-    } catch (requestError) {
+    if (demoMode) {
       setCurrentTrip(null);
-      setTripSaveError(requestError.message);
-    } finally {
       setSavingTrip(false);
+    } else {
+      setSavingTrip(true);
+      try {
+        const { trip } = await createTrip({
+          tripName: `${resolvedCity} trip`,
+          destination: resolvedCity,
+          country,
+          duration: numberOfDays,
+          travelers: 1,
+          currency: 'INR',
+          selectedAttractions: [],
+          itinerary: generateItinerary(numberOfDays, savedCity)
+        });
+        setCurrentTrip(trip);
+      } catch (requestError) {
+        setCurrentTrip(null);
+        setTripSaveError(requestError.message);
+      } finally {
+        setSavingTrip(false);
+      }
     }
 
     setShowPlan(true);
@@ -367,6 +403,7 @@ const TripPlanner = ({ username, onLogout }) => {
                       alt={dayPlan.morning.name}
                       query={buildImageQuery(dayPlan.morning.name, destination, cityData?.region, cityData?.country || 'India')}
                       imageMetadata={dayPlan.morning.imageMetadata}
+                      demoMode={demoMode}
                     />
                     <div className="place-details">
                       <h5>{dayPlan.morning.name}</h5>
@@ -395,6 +432,7 @@ const TripPlanner = ({ username, onLogout }) => {
                       alt={dayPlan.afternoon.name}
                       query={buildImageQuery(dayPlan.afternoon.name, destination, cityData?.region, cityData?.country || 'India')}
                       imageMetadata={dayPlan.afternoon.imageMetadata}
+                      demoMode={demoMode}
                     />
                     <div className="place-details">
                       <h5>{dayPlan.afternoon.name}</h5>
@@ -423,6 +461,7 @@ const TripPlanner = ({ username, onLogout }) => {
                       alt={dayPlan.evening.name}
                       query={buildImageQuery(dayPlan.evening.name, destination, cityData?.region, cityData?.country || 'India')}
                       imageMetadata={dayPlan.evening.imageMetadata}
+                      demoMode={demoMode}
                     />
                     <div className="place-details">
                       <h5>{dayPlan.evening.name}</h5>
@@ -452,6 +491,7 @@ const TripPlanner = ({ username, onLogout }) => {
                       query={buildImageQuery(dayPlan.activity.name, destination, cityData?.region, cityData?.country || 'India')}
                       category="activity"
                       imageMetadata={dayPlan.activity.imageMetadata}
+                      demoMode={demoMode}
                     />
                     <div className="activity-details">
                       <h5>{dayPlan.activity.name}</h5>
@@ -473,6 +513,7 @@ const TripPlanner = ({ username, onLogout }) => {
                       query={buildImageQuery(dayPlan.hotel.name, destination, cityData?.region, cityData?.country || 'India')}
                       category="hotel"
                       imageMetadata={dayPlan.hotel.imageMetadata}
+                      demoMode={demoMode}
                     />
                     <div className="hotel-details">
                       <h5>{dayPlan.hotel.name}</h5>
@@ -501,6 +542,7 @@ const TripPlanner = ({ username, onLogout }) => {
                   alt={place.name}
                   query={buildImageQuery(place.name, destination, cityData?.region, cityData?.country || 'India')}
                   imageMetadata={place.imageMetadata}
+                  demoMode={demoMode}
                 />
                 <div className="card-content">
                   <h4>{place.name}</h4>
@@ -528,6 +570,7 @@ const TripPlanner = ({ username, onLogout }) => {
                   query={buildImageQuery(hotel.name, destination, cityData?.region, cityData?.country || 'India')}
                   category="hotel"
                   imageMetadata={hotel.imageMetadata}
+                  demoMode={demoMode}
                 />
                 <div className="hotel-details">
                   <h3>{hotel.name}</h3>
@@ -538,7 +581,7 @@ const TripPlanner = ({ username, onLogout }) => {
                   <div className="amenities">
                     <h4>Amenities:</h4>
                     <ul>
-                      {hotel.amenities.map((amenity, i) => (
+                      {hotel.amenities?.map((amenity, i) => (
                         <li key={i}>{amenity}</li>
                       ))}
                     </ul>
@@ -565,6 +608,7 @@ const TripPlanner = ({ username, onLogout }) => {
                   query={buildImageQuery(restaurant.name, destination, cityData?.region, cityData?.country || 'India')}
                   category="restaurant"
                   imageMetadata={restaurant.imageMetadata}
+                  demoMode={demoMode}
                 />
                 <div className="card-content">
                   <h4>{restaurant.name}</h4>
@@ -603,6 +647,7 @@ const TripPlanner = ({ username, onLogout }) => {
                     query={buildImageQuery(activity.name, destination, cityData?.region, cityData?.country || 'India')}
                     category="activity"
                     imageMetadata={activity.imageMetadata}
+                    demoMode={demoMode}
                   />
                   <div className="card-content">
                     <h4>{activity.name}</h4>
@@ -611,7 +656,7 @@ const TripPlanner = ({ username, onLogout }) => {
                     <div className="activity-highlights">
                       <h5>Highlights:</h5>
                       <ul>
-                        {activity.highlights.map((highlight, i) => (
+                        {activity.highlights?.map((highlight, i) => (
                           <li key={i}>• {highlight}</li>
                         ))}
                       </ul>
@@ -631,14 +676,19 @@ const TripPlanner = ({ username, onLogout }) => {
                     <div className="includes">
                       <h5>Package Includes:</h5>
                       <ul>
-                        {activity.includes.map((item, i) => (
+                        {activity.includes?.map((item, i) => (
                           <li key={i}>✓ {item}</li>
                         ))}
                       </ul>
                     </div>
 
-                    <button className="book-button" onClick={() => bookExperience(activity)}>
-                      Book Experience <FaArrowRight aria-hidden="true" />
+                    <button
+                      className="book-button"
+                      onClick={() => bookExperience(activity)}
+                      disabled={demoMode}
+                      title={demoMode ? 'Bookings are unavailable in Demo Mode.' : undefined}
+                    >
+                      {demoMode ? 'Booking unavailable in Demo Mode' : 'Book Experience'} {!demoMode && <FaArrowRight aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
@@ -696,8 +746,24 @@ const TripPlanner = ({ username, onLogout }) => {
           <a href={showPlan ? '#trip-results' : '#explore'} onClick={() => setIsMenuOpen(false)}>Explore</a>
           <a href={showPlan ? '#trip-results' : '#destinations'} onClick={() => setIsMenuOpen(false)}>Destinations</a>
           <a href={showPlan ? '#trip-results' : '#plan'} onClick={() => setIsMenuOpen(false)}>Plan your trip</a>
-          <button type="button" className="trip-nav-bookings" onClick={() => navigate('/my-trips')}>My trips</button>
-          <button type="button" className="trip-nav-bookings" onClick={() => navigate('/booking')}>Bookings</button>
+          <button
+            type="button"
+            className="trip-nav-bookings"
+            onClick={() => navigate('/my-trips')}
+            disabled={demoMode}
+            title={demoMode ? 'Saved trips are unavailable in Demo Mode.' : undefined}
+          >
+            My trips
+          </button>
+          <button
+            type="button"
+            className="trip-nav-bookings"
+            onClick={() => navigate('/booking')}
+            disabled={demoMode}
+            title={demoMode ? 'Bookings are unavailable in Demo Mode.' : undefined}
+          >
+            Bookings
+          </button>
         </nav>
 
         <div className="trip-account">
@@ -719,6 +785,7 @@ const TripPlanner = ({ username, onLogout }) => {
                   src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2400&q=88"
                   alt="Mountain landscape and winding valley in warm evening light"
                   category="mountain"
+                  demoMode={demoMode}
                 />
                 <div className="hero-image-shade" />
                 <div className="hero-copy">
@@ -784,6 +851,9 @@ const TripPlanner = ({ username, onLogout }) => {
               <div><strong>6</strong><span>Ways to shape your trip</span></div>
               <div><FaRoute aria-hidden="true" /><span>Day-by-day itineraries</span></div>
             </div>
+            {destinationCatalogError && (
+              <p className="live-city-save-warning" role="status">{destinationCatalogError}</p>
+            )}
 
             <section className="content-section destinations-section" id="destinations">
               <div className="section-heading">
@@ -814,6 +884,7 @@ const TripPlanner = ({ username, onLogout }) => {
                           imageMetadata={databaseDestination?.imageMetadata}
                           imageGallery={databaseDestination?.imageGallery}
                           loading="lazy"
+                          demoMode={demoMode}
                         />
                         <span className="destination-card-region">{place.region}</span>
                       </div>
@@ -855,6 +926,7 @@ const TripPlanner = ({ username, onLogout }) => {
                           imageMetadata={place.imageMetadata}
                           imageGallery={place.imageGallery}
                           loading="lazy"
+                          demoMode={demoMode}
                         />
                         <span className="destination-card-region">{place.region || place.country}</span>
                       </div>
@@ -879,7 +951,7 @@ const TripPlanner = ({ username, onLogout }) => {
                 </div>
                 <p>Every destination has its own rhythm. Find one that matches yours.</p>
               </div>
-              <CitySlideshow onSelectDestination={chooseDestination} />
+              <CitySlideshow onSelectDestination={chooseDestination} demoMode={demoMode} />
             </section>
 
             <section className="content-section experiences-section">
@@ -899,6 +971,7 @@ const TripPlanner = ({ username, onLogout }) => {
                       query={buildImageQuery(activity.name, city, 'India')}
                       category="activity"
                       loading="lazy"
+                      demoMode={demoMode}
                     />
                     <div className="experience-card-copy">
                       <span>{city} <span aria-hidden="true">·</span> Local favourite</span>
@@ -946,6 +1019,7 @@ const TripPlanner = ({ username, onLogout }) => {
                 query={buildImageQuery(destination, cityData?.city, cityData?.region, cityData?.country || 'India')}
                 imageMetadata={cityData?.imageMetadata}
                 className="destination-image"
+                demoMode={demoMode}
               />
               <div className="destination-header-shade" />
               <div className="destination-heading-copy">
@@ -956,7 +1030,14 @@ const TripPlanner = ({ username, onLogout }) => {
                   : `${cityData?.places?.length || 0} places to explore, plus stays, food, and local experiences.`}</p>
               </div>
             </div>
-            {tripSaveError && <p className="live-city-save-warning" role="status">Trip details could not be saved: {tripSaveError}</p>}
+            {demoMode && (
+              <p className="live-city-save-warning" role="status">
+                Demo itinerary: preview only. Nothing has been saved.
+              </p>
+            )}
+            {!demoMode && tripSaveError && (
+              <p className="live-city-save-warning" role="status">Trip details could not be saved: {tripSaveError}</p>
+            )}
             {isLiveCity ? (
               <>
                 {databaseLookupNotice && <p className="live-city-save-warning" role="status">{databaseLookupNotice}</p>}

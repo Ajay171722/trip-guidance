@@ -33,7 +33,7 @@ const renderMessage = (content) => content.split('\n').map((line, index) => {
   return line ? <span className="message-paragraph" key={index}>{renderInlineText(line)}</span> : <br key={index} />;
 });
 
-const ChatBox = () => {
+const ChatBox = ({ demoMode = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([welcomeMessage]);
   const [inputMessage, setInputMessage] = useState('');
@@ -45,6 +45,7 @@ const ChatBox = () => {
   }, [messages, isTyping]);
 
   const submitMessage = async (value) => {
+    if (demoMode) return;
     const question = value.trim();
     if (!question || isTyping) return;
 
@@ -125,7 +126,7 @@ const ChatBox = () => {
           {messages.length === 1 && (
             <div className="chat-suggestions" aria-label="Suggested questions">
               {suggestedQuestions.map((question) => (
-                <button key={question} type="button" onClick={() => submitMessage(question)} disabled={isTyping}>
+                <button key={question} type="button" onClick={() => submitMessage(question)} disabled={isTyping || demoMode}>
                   {question}
                 </button>
               ))}
@@ -139,6 +140,9 @@ const ChatBox = () => {
           <div ref={messagesEndRef} />
         </div>
 
+        {demoMode && (
+          <p className="chat-demo-notice" role="status">Chat responses require the backend and are disabled in Demo Mode.</p>
+        )}
         <form className="chat-input" onSubmit={handleSubmit}>
           <input
             type="text"
@@ -148,9 +152,9 @@ const ChatBox = () => {
             value={inputMessage}
             maxLength={2000}
             onChange={(event) => setInputMessage(event.target.value)}
-            disabled={isTyping}
+            disabled={isTyping || demoMode}
           />
-          <button type="submit" className="chat-input-submit" disabled={isTyping || !inputMessage.trim()} aria-label="Send message">
+          <button type="submit" className="chat-input-submit" disabled={isTyping || demoMode || !inputMessage.trim()} aria-label="Send message">
             <FaPaperPlane aria-hidden="true" />
             <span>Send</span>
           </button>

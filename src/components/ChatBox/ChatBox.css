@@ -597,6 +597,14 @@
   opacity: 0.55;
 }
 
+.chat-demo-notice {
+  margin: 0;
+  padding: 8px 14px;
+  background: #fff4dc;
+  color: #604820;
+  font-size: 11px;
+}
+
 .typing .dot {
   animation: chat-pulse 1.1s infinite ease-in-out;
 }

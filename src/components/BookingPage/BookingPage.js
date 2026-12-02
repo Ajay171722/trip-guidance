@@ -4,7 +4,7 @@ import { createBooking } from '../../api';
 import DestinationImage from '../DestinationImage';
 import './BookingPage.css';
 
-const BookingPage = ({ adventure: adventureProp, onClose }) => {
+const BookingPage = ({ adventure: adventureProp, onClose, demoMode = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const adventure = adventureProp || location.state?.adventure;
@@ -24,6 +24,7 @@ const BookingPage = ({ adventure: adventureProp, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (demoMode) return;
     setSubmitting(true);
     setBookingError('');
     try {
@@ -45,6 +46,21 @@ const BookingPage = ({ adventure: adventureProp, onClose }) => {
       setSubmitting(false);
     }
   };
+
+  if (demoMode) {
+    return (
+      <main className="booking-page booking-empty">
+        <div className="booking-empty-content">
+          <span className="booking-eyebrow">DEMO MODE</span>
+          <h1>Bookings are turned off</h1>
+          <p>Explore experiences and preview their details. This frontend demo does not create or save bookings.</p>
+          <button type="button" className="submit-booking" onClick={closeBooking}>
+            Explore trips
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   if (!adventure) {
     return (

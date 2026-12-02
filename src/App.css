@@ -10,3 +10,11 @@
   color: var(--trip-ink-soft);
   font-size: 14px;
 }
+
+.demo-mode-notice {
+  padding: 10px 24px;
+  background: #fff4dc;
+  color: #604820;
+  font-size: 14px;
+  text-align: center;
+}

@@ -18,9 +18,16 @@ const request = async (path, options = {}) => {
     throw connectionError;
   }
 
-  const data = await response.json().catch(() => ({}));
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (error) {
+    if (response.ok) {
+      throw new Error('TRIP API returned an invalid response. Check backend availability and API routing.');
+    }
+  }
   if (!response.ok) {
-    const message = data.message || (response.status >= 500
+    const message = data?.message || (response.status >= 500
       ? 'TRIP API is unavailable. Start the backend and check its MongoDB setup.'
       : 'The request could not be completed.');
     const apiError = new Error(message);

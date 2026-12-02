@@ -115,6 +115,21 @@ test('uses verified Unsplash images from MongoDB without another provider reques
   expect(searchDestinationImage).not.toHaveBeenCalled();
 });
 
+test('uses the supplied image directly in Demo Mode without a backend lookup', async () => {
+  const localImage = 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee';
+  render(
+    <DestinationImage
+      src={localImage}
+      alt="Demo destination"
+      query="Demo destination, India"
+      demoMode
+    />
+  );
+
+  await waitFor(() => expect(screen.getByAltText('Demo destination').getAttribute('src')).toBe(localImage));
+  expect(searchDestinationImage).not.toHaveBeenCalled();
+});
+
 test('uses a verified gallery image when the primary photo fails to load', async () => {
   const primaryImage = imageUrl('primary');
   const galleryImage = imageUrl('gallery');

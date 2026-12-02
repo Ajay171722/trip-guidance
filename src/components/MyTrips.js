@@ -15,10 +15,10 @@ import { destinations } from '../data/destinations';
 import DestinationImage from './DestinationImage';
 import './MyTrips.css';
 
-const MyTrips = ({ username, onLogout }) => {
+const MyTrips = ({ username, onLogout, demoMode = false }) => {
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !demoMode);
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState('');
   const [editDraft, setEditDraft] = useState({ tripName: '', duration: 1, travelers: 1, notes: '' });
@@ -26,10 +26,21 @@ const MyTrips = ({ username, onLogout }) => {
   const [openingTripId, setOpeningTripId] = useState('');
 
   useEffect(() => {
+    if (demoMode) {
+      setLoading(false);
+      return undefined;
+    }
+
     let active = true;
     getMyTrips()
-      .then(({ trips: savedTrips }) => {
-        if (active) setTrips(savedTrips);
+      .then((response) => {
+        if (!active) return;
+        if (!Array.isArray(response?.trips)) {
+          setTrips([]);
+          setError('The saved trips response was incomplete. Please try again later.');
+          return;
+        }
+        setTrips(response.trips.filter((trip) => trip && typeof trip === 'object'));
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -39,7 +50,7 @@ const MyTrips = ({ username, onLogout }) => {
       });
 
     return () => { active = false; };
-  }, []);
+  }, [demoMode]);
 
   const beginEdit = (trip) => {
     setEditingId(trip._id);
@@ -105,7 +116,11 @@ const MyTrips = ({ username, onLogout }) => {
         </a>
         <div className="saved-trips-account">
           <span>{username}</span>
-          <button type="button" onClick={onLogout} aria-label="Sign out"><FaSignOutAlt aria-hidden="true" /> <span>Sign out</span></button>
+          {onLogout && (
+            <button type="button" onClick={onLogout} aria-label="Sign out">
+              <FaSignOutAlt aria-hidden="true" /> <span>Sign out</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -117,24 +132,31 @@ const MyTrips = ({ username, onLogout }) => {
           <div>
             <span className="section-kicker">YOUR TRAVEL PLANS</span>
             <h1>My trips</h1>
-            <p>Saved itineraries, ready when you are.</p>
+            <p>{demoMode ? 'This frontend demo does not save trip data.' : 'Saved itineraries, ready when you are.'}</p>
           </div>
           <button type="button" className="saved-trips-create" onClick={() => navigate('/')}>
             <FaRoute aria-hidden="true" /> Plan a new trip
           </button>
         </div>
 
-        {error && <p className="saved-trips-error" role="alert">{error}</p>}
-        {loading ? (
+        {demoMode ? (
+          <div className="saved-trips-empty">
+            <FaRoute aria-hidden="true" />
+            <h2>Saving is disabled in Demo Mode</h2>
+            <p>Preview itineraries in the planner. They are not stored or attached to an account.</p>
+            <button type="button" className="saved-trips-create" onClick={() => navigate('/')}>Explore destinations</button>
+          </div>
+        ) : error && <p className="saved-trips-error" role="alert">{error}</p>}
+        {!demoMode && loading ? (
           <p className="saved-trips-message" role="status">Loading your trips…</p>
-        ) : trips.length === 0 ? (
+        ) : !demoMode && trips.length === 0 ? (
           <div className="saved-trips-empty">
             <FaRoute aria-hidden="true" />
             <h2>Your next trip starts here</h2>
             <p>Build an itinerary and it will appear here for you to revisit.</p>
             <button type="button" className="saved-trips-create" onClick={() => navigate('/')}>Explore destinations</button>
           </div>
-        ) : (
+        ) : !demoMode && (
           <div className="saved-trips-grid">
             {trips.map((trip) => (
               <article className="saved-trip-card" key={trip._id}>
@@ -143,6 +165,7 @@ const MyTrips = ({ username, onLogout }) => {
                     src={destinations[trip.destination]?.image}
                     alt={trip.destination}
                     query={[trip.destination, trip.country].filter(Boolean).join(', ')}
+                    demoMode={demoMode}
                   />
                   <span>{trip.country || 'India'}</span>
                 </div>

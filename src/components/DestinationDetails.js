@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FaArrowLeft, FaExternalLinkAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { getDestination } from '../api';
+import { getLocalDestinationBySlug } from '../data/destinations';
 import DestinationImage from './DestinationImage';
 import './DestinationDetails.css';
 
 const missingDetails = 'Not verified in the destination database. Check an official source before travel.';
 
-const DestinationDetails = () => {
+const DestinationDetails = ({ demoMode = false }) => {
   const { slug } = useParams();
   const [destination, setDestination] = useState(null);
   const [error, setError] = useState('');
@@ -17,6 +18,14 @@ const DestinationDetails = () => {
     let active = true;
     setLoading(true);
     setError('');
+    if (demoMode) {
+      const localDestination = getLocalDestinationBySlug(slug);
+      setDestination(localDestination || null);
+      setError(localDestination ? '' : 'This destination is not included in the local demo guide.');
+      setLoading(false);
+      return () => { active = false; };
+    }
+
     getDestination(slug)
       .then(({ destination: result }) => {
         if (active) setDestination(result);
@@ -29,7 +38,7 @@ const DestinationDetails = () => {
       });
 
     return () => { active = false; };
-  }, [slug]);
+  }, [slug, demoMode]);
 
   if (loading) {
     return <main className="destination-details-state" role="status">Loading destination details…</main>;
@@ -78,6 +87,7 @@ const DestinationDetails = () => {
           category="destination"
           imageMetadata={destination.imageMetadata}
           imageGallery={destination.imageGallery}
+          demoMode={demoMode}
         />
         <div className="destination-detail-hero-shade" />
         <div className="destination-detail-hero-copy">

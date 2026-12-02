@@ -4,7 +4,7 @@ import './CitySlideshow.css';
 import { destinations } from '../data/destinations';
 import DestinationImage from './DestinationImage';
 
-const CitySlideshow = ({ onSelectDestination }) => {
+const CitySlideshow = ({ onSelectDestination, demoMode = false }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const cities = [
@@ -166,7 +166,7 @@ const CitySlideshow = ({ onSelectDestination }) => {
             className={`slide ${index === currentSlide ? 'active' : ''}`}
             style={{ transform: `translateX(${100 * (index - currentSlide)}%)` }}
           >
-            <DestinationImage src={city.image} alt={city.name} query={`${city.name}, India`} category="destination" />
+            <DestinationImage src={city.image} alt={city.name} query={`${city.name}, India`} category="destination" demoMode={demoMode} />
             <div className="slide-content">
               <span className="slide-kicker">A PLACE TO DISCOVER</span>
               <h2>{city.name}</h2>
