@@ -1,0 +1,236 @@
+.destination-details-page {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 28px 0 64px;
+  color: var(--trip-ink);
+}
+
+.destination-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+  color: var(--trip-ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.destination-back-link:hover {
+  color: var(--trip-teal-dark);
+}
+
+.destination-detail-hero {
+  position: relative;
+  display: flex;
+  min-height: 390px;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #d9e3df;
+}
+
+.destination-detail-hero > img,
+.destination-detail-hero-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.destination-detail-hero > img {
+  object-fit: cover;
+}
+
+.destination-detail-hero-shade {
+  background: linear-gradient(90deg, rgba(10, 28, 36, 0.78), rgba(10, 28, 36, 0.08) 85%), linear-gradient(0deg, rgba(10, 28, 36, 0.44), transparent 68%);
+}
+
+.destination-detail-hero-copy {
+  position: relative;
+  max-width: 760px;
+  padding: 38px;
+  color: white;
+}
+
+.destination-detail-hero-copy > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.destination-detail-hero-copy h1 {
+  margin: 12px 0;
+  font: 700 clamp(34px, 6vw, 58px)/1.06 var(--trip-display);
+}
+
+.destination-detail-hero-copy p {
+  max-width: 620px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.destination-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 32px;
+  align-items: start;
+  margin-top: 32px;
+}
+
+.destination-detail-main {
+  display: grid;
+  gap: 14px;
+}
+
+.destination-detail-section {
+  padding: 22px 24px;
+  border: 1px solid var(--trip-line);
+  border-radius: 8px;
+  background: var(--trip-white);
+}
+
+.destination-detail-section h2,
+.destination-detail-note h2 {
+  margin: 0 0 12px;
+  color: var(--trip-ink);
+  font: 700 19px/1.3 var(--trip-display);
+}
+
+.destination-detail-section p,
+.destination-detail-section li,
+.destination-detail-note p {
+  color: var(--trip-ink-soft);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.destination-detail-section p {
+  margin: 0;
+}
+
+.destination-detail-section ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-left: 19px;
+}
+
+.destination-map {
+  height: 340px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #edf2ef;
+}
+
+.destination-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.destination-source-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--trip-teal-dark);
+  text-decoration: none;
+}
+
+.destination-source-list a:hover {
+  text-decoration: underline;
+}
+
+.destination-source-list svg {
+  font-size: 10px;
+}
+
+.destination-detail-note {
+  position: sticky;
+  top: 24px;
+  padding: 22px;
+  border-radius: 8px;
+  background: #eaf3ef;
+}
+
+.destination-detail-kicker {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--trip-teal-dark);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.destination-detail-note p {
+  margin: 0 0 18px;
+}
+
+.destination-plan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--trip-teal-dark);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.destination-plan-link svg {
+  order: -1;
+  transform: rotate(180deg);
+}
+
+.destination-details-state {
+  display: grid;
+  min-height: 70vh;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--trip-ink-soft);
+  text-align: center;
+}
+
+.destination-details-state [role="alert"] {
+  color: #8e3325;
+}
+
+@media (max-width: 760px) {
+  .destination-details-page {
+    width: min(calc(100% - 28px), 640px);
+    padding-top: 18px;
+  }
+
+  .destination-detail-hero {
+    min-height: 340px;
+  }
+
+  .destination-detail-hero-copy {
+    padding: 24px;
+  }
+
+  .destination-detail-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  .destination-detail-note {
+    position: static;
+    grid-row: 1;
+  }
+
+  .destination-detail-section {
+    padding: 18px;
+  }
+
+  .destination-map {
+    height: 280px;
+  }
+}

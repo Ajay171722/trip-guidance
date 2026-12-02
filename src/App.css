@@ -1,0 +1,12 @@
+.App {
+  min-height: 100vh;
+  background: var(--trip-paper);
+} 
+
+.auth-checking {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: var(--trip-ink-soft);
+  font-size: 14px;
+}

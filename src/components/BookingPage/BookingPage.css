@@ -1,0 +1,517 @@
+.booking-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background: white;
+  min-height: 100vh;
+}
+
+.booking-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.back-button {
+  padding: 10px 20px;
+  border: none;
+  background: #f3f4f6;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  background: #e5e7eb;
+}
+
+.adventure-details {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 30px;
+  margin-bottom: 40px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.adventure-details img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.adventure-info h2 {
+  margin: 0 0 15px;
+  color: #1a202c;
+}
+
+.description {
+  color: #4a5568;
+  margin-bottom: 20px;
+}
+
+.price {
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 20px;
+}
+
+.includes {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.includes h3 {
+  margin: 0 0 15px;
+  color: #2d3748;
+}
+
+.includes ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.includes li {
+  padding: 8px 0;
+  color: #4a5568;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.includes li::before {
+  content: "✓";
+  color: #4ECDC4;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.booking-summary {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin: 30px 0;
+}
+
+.summary-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.total {
+  font-size: 20px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.submit-booking {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #4ECDC4, #2BAD9F);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.submit-booking:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(78,205,196,0.2);
+}
+
+@media (max-width: 768px) {
+  .adventure-details {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+} 
+
+.booking-page {
+  max-width: 1180px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 36px 32px 64px;
+  background: var(--trip-paper);
+  color: var(--trip-ink);
+}
+
+.booking-empty {
+  display: grid;
+  place-items: center;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.booking-empty-content {
+  max-width: 500px;
+  padding: 44px;
+  border: 1px solid var(--trip-line);
+  border-radius: 8px;
+  background: var(--trip-white);
+  text-align: center;
+}
+
+.booking-eyebrow {
+  display: block;
+  color: var(--trip-teal);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.booking-empty h1,
+.booking-header h1 {
+  margin: 10px 0 0;
+  color: var(--trip-ink);
+  font: 700 32px/1.2 var(--trip-display);
+}
+
+.booking-empty p {
+  margin: 14px 0 24px;
+  color: var(--trip-ink-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.booking-empty .submit-booking {
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+.booking-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.booking-header h1 {
+  font-size: 28px;
+}
+
+.booking-page .back-button {
+  position: static;
+  flex: 0 0 auto;
+  padding: 10px 13px;
+  border: 1px solid var(--trip-line);
+  border-radius: 5px;
+  background: var(--trip-white);
+  color: var(--trip-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.booking-page .back-button:hover {
+  border-color: var(--trip-teal);
+  background: var(--trip-white);
+  color: var(--trip-teal-dark);
+}
+
+.booking-page .adventure-details {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+  gap: 0;
+  margin: 0 0 28px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--trip-line);
+  border-radius: 8px;
+  background: var(--trip-white);
+}
+
+.booking-page .adventure-details > img {
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  object-fit: cover;
+}
+
+.booking-page .adventure-info {
+  display: block;
+  margin: 0;
+  padding: 28px;
+}
+
+.booking-page .adventure-info h2 {
+  margin: 0 0 10px;
+  color: var(--trip-ink);
+  font: 700 25px/1.25 var(--trip-display);
+}
+
+.booking-page .description {
+  margin: 0 0 14px;
+  color: var(--trip-ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.booking-page .price {
+  margin: 0 0 20px;
+  color: var(--trip-teal-dark);
+  font: 700 19px var(--trip-display);
+}
+
+.booking-page .includes {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #e8ece8;
+  border-radius: 6px;
+  background: #f8f9f5;
+}
+
+.booking-page .includes h3 {
+  margin: 0 0 8px;
+  color: var(--trip-ink);
+  font: 700 12px var(--trip-display);
+}
+
+.booking-page .includes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booking-page .includes li {
+  padding: 7px 0;
+  border-bottom: 1px solid #e6ebe7;
+  color: var(--trip-ink-soft);
+  font-size: 12px;
+}
+
+.booking-page .includes li:last-child {
+  border-bottom: 0;
+}
+
+.booking-page .includes li::before {
+  margin-right: 9px;
+  color: var(--trip-teal);
+}
+
+.booking-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.68fr);
+  gap: 22px 28px;
+  padding: 26px;
+  border: 1px solid var(--trip-line);
+  border-radius: 8px;
+  background: var(--trip-white);
+}
+
+.booking-feedback {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.booking-feedback-error {
+  border: 1px solid #efd0c9;
+  background: #fff5f2;
+  color: #983d31;
+}
+
+.booking-feedback-success {
+  display: grid;
+  gap: 3px;
+  border: 1px solid #cfe2d7;
+  background: #f0f7f2;
+  color: #315d49;
+}
+
+.booking-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+}
+
+.booking-form .form-group {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--trip-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.booking-form .form-group input:not([type="checkbox"]),
+.booking-form .form-group select,
+.booking-form .form-group textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #dfe5e1;
+  border-radius: 5px;
+  background: #fffefa;
+  color: var(--trip-ink);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.booking-form .form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.booking-form .form-group input:focus,
+.booking-form .form-group select:focus,
+.booking-form .form-group textarea:focus {
+  border-color: var(--trip-teal);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(22, 132, 127, 0.1);
+}
+
+.booking-form .form-group.checkbox {
+  display: flex;
+  align-items: center;
+  grid-column: 1 / -1;
+  padding-top: 4px;
+}
+
+.booking-form .form-group.checkbox label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.booking-form .form-group.checkbox input {
+  accent-color: var(--trip-teal);
+}
+
+.booking-form .form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.booking-summary {
+  align-self: start;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #e5ebe6;
+  border-radius: 6px;
+  background: #f6f8f4;
+}
+
+.booking-summary h3 {
+  margin: 0;
+  color: var(--trip-ink);
+  font: 700 16px var(--trip-display);
+}
+
+.summary-details {
+  gap: 12px;
+  margin-top: 15px;
+  color: var(--trip-ink-soft);
+  font-size: 12px;
+}
+
+.booking-page .total {
+  margin-top: 3px;
+  padding-top: 14px;
+  border-top: 1px solid #dce4de;
+  color: var(--trip-navy);
+  font: 700 18px var(--trip-display);
+}
+
+.booking-page .submit-booking {
+  min-height: 49px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--trip-navy);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.booking-page .submit-booking:hover {
+  background: var(--trip-teal-dark);
+}
+
+.booking-page .submit-booking:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+@media (max-width: 780px) {
+  .booking-page {
+    padding: 24px 18px 44px;
+  }
+
+  .booking-page .adventure-details {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-page .adventure-details > img {
+    height: 240px;
+    min-height: 0;
+  }
+
+  .booking-form {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .booking-header {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+
+  .booking-header h1,
+  .booking-empty h1 {
+    font-size: 26px;
+  }
+
+  .booking-page .adventure-info {
+    padding: 20px;
+  }
+
+  .booking-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-form .form-group.checkbox {
+    grid-column: auto;
+  }
+
+  .booking-empty-content {
+    padding: 28px 20px;
+  }
+}

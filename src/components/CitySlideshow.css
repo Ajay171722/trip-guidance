@@ -1,0 +1,458 @@
+.slideshow-container {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  margin: 20px 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(240, 237, 237, 0.839);
+}
+
+.slides {
+  height: 100%;
+  position: relative;
+}
+
+.slide {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.7s ease;
+  opacity: 0;
+}
+
+.slide.active {
+  opacity: 1;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.1);
+  transition: transform 8s ease;
+}
+
+.slide.active img {
+  transform: scale(1);
+}
+
+.slide-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 30px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+  color: white;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: all 0.5s ease 0.3s;
+}
+
+.slide.active .slide-content {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.slide-content h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.slide-content p {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+.city-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.attractions, .best-time, .known-for {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.attractions h3, .best-time h3, .known-for h3 {
+  color: #fff;
+  font-size: 18px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.attractions ul, .known-for ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.attractions li, .known-for li {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 14px;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.attractions li:hover, .known-for li:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.slide-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%) scale(0.8);
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 16px;
+  border: none;
+  cursor: pointer;
+  font-size: 24px;
+  border-radius: 50%;
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.slideshow-container:hover .slide-btn {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.prev {
+  left: 20px;
+}
+
+.next {
+  right: 20px;
+}
+
+.slide-dots {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  transition: bottom 0.3s ease;
+}
+
+.slideshow-container:hover .slide-dots {
+  bottom: 20px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.dot.active {
+  background: white;
+}
+
+.slide-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.dining,
+.accommodation,
+.activities,
+.budget-guide {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.dining h3,
+.accommodation h3,
+.activities h3,
+.budget-guide h3 {
+  color: #fff;
+  font-size: 18px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.dining ul,
+.accommodation ul,
+.activities ul,
+.budget-guide ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dining li,
+.accommodation li,
+.activities li,
+.budget-guide li {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 8px 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.dining li:hover,
+.accommodation li:hover,
+.activities li:hover,
+.budget-guide li:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 768px) {
+  .slideshow-container {
+    height: 400px;
+  }
+
+  .slide-content h2 {
+    font-size: 24px;
+  }
+
+  .slide-content p {
+    font-size: 16px;
+  }
+
+  .city-details {
+    grid-template-columns: 1fr;
+  }
+  
+  .slide-content {
+    padding: 20px;
+  }
+  
+  .dining li,
+  .accommodation li,
+  .activities li,
+  .budget-guide li {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+} 
+
+.slideshow-container {
+  height: 410px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(20, 43, 54, 0.08);
+  border-radius: 9px;
+  box-shadow: none;
+  background: var(--trip-navy);
+}
+
+.slide img {
+  transform: scale(1.02);
+}
+
+.slide-content {
+  max-height: 100%;
+  padding: 82px 54px 34px;
+  overflow-y: auto;
+  background: linear-gradient(0deg, rgba(10, 30, 39, 0.92), rgba(10, 30, 39, 0.5) 62%, rgba(10, 30, 39, 0.08));
+  transform: none;
+}
+
+.slide.active .slide-content {
+  transform: none;
+}
+
+.slide-kicker {
+  color: #b7e5dc;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.slide-content h2 {
+  margin: 8px 0;
+  color: white;
+  font: 700 38px/1.15 var(--trip-display);
+}
+
+.slide-content > p {
+  max-width: 560px;
+  margin: 0 0 15px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.city-details {
+  display: block;
+  max-width: 780px;
+  margin: 0;
+}
+
+.attractions {
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.attractions h3 {
+  margin: 0 0 8px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.attractions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+
+.attractions li {
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  font-size: 10px;
+}
+
+.slide-plan-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--trip-navy);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.slide-plan-button:hover {
+  transform: translateY(-1px);
+  background: white;
+}
+
+.slide-plan-button svg {
+  font-size: 10px;
+}
+
+.slideshow-container .slide-btn {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(18, 42, 52, 0.4);
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+.slideshow-container .slide-btn:hover {
+  background: rgba(18, 42, 52, 0.82);
+}
+
+.slide-dots {
+  top: 20px;
+  right: 24px;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  gap: 7px;
+}
+
+.slide-dots .dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.slide-dots .dot.active {
+  width: 19px;
+  border-radius: 5px;
+  background: white;
+}
+
+@media (max-width: 760px) {
+  .slideshow-container {
+    height: 380px;
+  }
+
+  .slide-content {
+    padding: 76px 24px 28px;
+  }
+
+  .slide-content h2 {
+    font-size: 31px;
+  }
+
+  .slide-content > p {
+    max-width: 90%;
+    font-size: 13px;
+  }
+
+  .slideshow-container .slide-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .prev {
+    left: 10px;
+  }
+
+  .next {
+    right: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .slideshow-container {
+    height: 400px;
+  }
+
+  .slide-content {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .slide-content h2 {
+    font-size: 28px;
+  }
+
+  .slide-dots {
+    right: 16px;
+  }
+}

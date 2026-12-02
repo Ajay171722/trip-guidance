@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --trip-ink: #142b36;
+  --trip-ink-soft: #48606a;
+  --trip-navy: #183541;
+  --trip-navy-deep: #102a36;
+  --trip-teal: #16847f;
+  --trip-teal-dark: #116d69;
+  --trip-paper: #f7f6f1;
+  --trip-white: #fffefa;
+  --trip-line: #e4e6e2;
+  --trip-muted: #78878a;
+  --trip-shadow: 0 18px 48px rgba(22, 43, 52, 0.1);
+  --trip-font: 'DM Sans', 'Helvetica Neue', sans-serif;
+  --trip-display: 'Manrope', 'Helvetica Neue', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--trip-paper);
+  color: var(--trip-ink);
+  font-family: var(--trip-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(22, 132, 127, 0.18);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(22, 132, 127, 0.45);
+  outline-offset: 3px;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+} 
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
